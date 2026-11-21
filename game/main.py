@@ -37,8 +37,7 @@ running = True
 menu = True
 game = False
 move_tick = 0
-past_chunkX = -999
-past_chunkY = -999
+past_chunk = None
 
 screen = display_setup()
 
@@ -77,11 +76,9 @@ while running:
         
         move_tick, chunkX, chunkY, game, win = sprites['player1'].player_con(move_tick, sprites)
 
-        game_render(sprites, screen, chunkY, chunkX, past_chunkX, past_chunkY)
+        past_chunk = game_render(sprites, screen, chunkY, chunkX, past_chunk)
 
-        #mele_move(wallpos, sprites['player1'].row, sprites['player1'].collum)
-
-        #sprites['mage1'].update((sprites['player1'].chunkX, sprites['player1'].chunkY), sprites['player1'].row, sprites['player1'].collum)       
+               
 
         for event in pygame.event.get():
             

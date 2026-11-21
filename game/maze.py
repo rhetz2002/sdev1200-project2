@@ -123,13 +123,15 @@ class wall_block (pygame.sprite.Sprite):
 
                     walls.add((x,y))
     
-    def maze_draw (self, screen, playerX, playerY, sprites):
+    def maze_check (self, screen, playerX, playerY, sprites):
         
         self.kill
         win_tile = win_floor()
         win_floor.kill
         sprites['mele1'].kill
         sprites['mage1'].kill
+
+        wall_tile_store = []
 
         room = maze_map[playerY][playerX]               
 
@@ -141,6 +143,8 @@ class wall_block (pygame.sprite.Sprite):
                 
                     self.rect.topleft = (y * 100, x * 100)
                     screen.blit(self.image, self.rect)
+                    wall_tile_store += (x, y)
+                
                 
                 elif tile == 9: 
 
@@ -154,14 +158,15 @@ class wall_block (pygame.sprite.Sprite):
 
                 elif tile == 3:
                     
-                    sprites['mage1'].rect = (y *100, x * 100)
+                    sprites['mage1'].spawn (x, y, sprites)
+                    sprites['mage_sprite'].add(sprites['mage1'])
                     screen.blit(sprites['mage1'].image, sprites['mage1'].rect)
                     
-                    
+        return wall_tile_store
+
+    def maze_draw
+
         
-        return
-
-
                 
 
     

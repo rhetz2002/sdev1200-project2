@@ -15,21 +15,32 @@ class mage(pygame.sprite.Sprite):
 
         self.rect = self.image.get_rect()
 
+        self.row = None
 
-    def spawn(self):
+        self.col = None
+
+        self.move = 0 
+
+    def spawn(self, x, y, sprites, ):
         
         sprites['mage1'].rect.topleft = (y *100, x * 100)
 
-        screen.blit(sprites['mage1'].image, sprites['mage1'].rect)
+        self.row = x
+
+        self.col = y
         
 
-    def update(self, wall, playerX, playerY,):
+    def update(self, chunkX, chunkY, playerX, playerY,):
+        if self.row is None:
+            return
+        
+        path = algorithm(maze_map[chunkX][chunkY], (self.row, self.col), (playerY, playerX))
 
-        room = maze_map[wall[0]][wall[1]]
-
-        path = algorithm(room, (self.row, self.col), (playerX, playerY))
-
-        print(path)
+        path_use = path
+        
+        if path and path[0] != (playerY, playerX):
+            self.row, self.col = path[0]
+            self.rect.topleft = (self.col * 100, self.row * 100)    
 
 class mele(pygame.sprite.Sprite):
 

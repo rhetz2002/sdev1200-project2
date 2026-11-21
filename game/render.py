@@ -71,21 +71,25 @@ def main_menu_render(sprites, screen):
 
 # maze, player_chunk
 
-def game_render(sprites, screen, x, y, past_chunkX, past_chunkY):
+def game_render(sprites, screen, x, y, chunk):
 
     screen.fill((255, 255, 255))
 
     sprites['player_sprite'].draw(screen)
 
-    if past_chunkX != sprites['player1'].chunkX or past_chunkY != sprites['player1'].chunkY:
+    sprites['mage_sprite'].update(sprites['player1'].chunkX, sprites['player1'].chunkY, sprites['player1'].row, sprites['player1'].collum)
+
+    past_chunk = (sprites['player1'].chunkX, sprites['player1'].chunkY)
+
+    if past_chunk != chunk or chunk == None:
             
-            sprites['wall_block1'].maze_draw(screen, sprites['player1'].chunkY, sprites['player1'].chunkX, sprites)
+            walls_curent = sprites['wall_block1'].maze_check(screen, sprites['player1'].chunkY, sprites['player1'].chunkX, sprites)
 
-            past_chunkX = sprites['player1'].chunkX
-
-            past_chunkY = sprites['player1'].chunkY
+    sprites['wall_block1'].maze_draw(walls_curent)        
 
     pygame.display.flip()
+
+    return past_chunk, walls_curent
 
 def win_render(sprites, screen):
 

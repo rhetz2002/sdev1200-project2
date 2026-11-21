@@ -8,7 +8,7 @@ def huristics(start, goal):
 
     return manhattan_dist
 
-def algorithm(room, start, goal,):
+def algorithm(room, start, goal, blocked=()):
 
     rows, cols = len(room), len(room[0])
 
@@ -56,7 +56,7 @@ def algorithm(room, start, goal,):
             if new_g < g_cost.get(nxt, float('inf')):
                 g_cost[nxt] = new_g
                 came_from[nxt] = current
-                heapq.heappush(open_heap, (new_g + manhattan(nxt, goal), new_g, nxt))
+                heapq.heappush(open_heap, (new_g + huristics(nxt, goal), new_g, nxt))
 
     return None
 
