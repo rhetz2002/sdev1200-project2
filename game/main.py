@@ -6,14 +6,15 @@ from pygame.locals import (
 
 import sys
 
-#from secondary_functions import program_kill
 from render import display_setup
 from render import sprite_initalise
 from render import main_menu_render
 from render import game_render
 from render import win_render
+from render import lose_render
 
 from render import screen_win
+from render import screen_lose
 from maze import wall_block
 from render import screen_start
 from player import player
@@ -21,9 +22,8 @@ from enemies import mele
 from enemies import mage
 
 
-#from maze import maze_map
 
-sprite_list_single = [screen_start, player, screen_win]
+sprite_list_single = [screen_start, player, screen_win, screen_lose]
 
 sprite_list_group = [wall_block, mele, mage]
 
@@ -36,8 +36,10 @@ sprite_list_group1 = [ "enemy_mage", "enviroment_wall", "enemy_mele", "enviromen
 running = True
 menu = True
 game = False
+lose = False
 move_tick = 0
 past_chunk = None
+walls_curent = None
 
 screen = display_setup()
 
@@ -61,14 +63,14 @@ while running:
                                 
                         game = True
 
-            # if player clicks on X quit game
+            
             
             if event.type == QUIT:
                 
                 pygame.quit()
                 sys.exit()
 
-        # show main menu
+       
 
         main_menu_render(sprites, screen)
 
@@ -76,7 +78,16 @@ while running:
         
         move_tick, chunkX, chunkY, game, win = sprites['player1'].player_con(move_tick, sprites)
 
-        past_chunk = game_render(sprites, screen, chunkY, chunkX, past_chunk)
+        past_chunk, walls_curent = game_render(sprites, screen, chunkY, chunkX, past_chunk, walls_curent)
+
+        
+        if sprites['player1'].hp <= 0:
+
+            game = False
+
+            win = False
+
+            lose = True
 
                
 
@@ -96,6 +107,15 @@ while running:
             if event.type == QUIT:
                 
                 pygame.quit()
-                sys.exit() 
+                sys.exit()
 
-        
+    while lose is True:
+
+        lose_render(sprites, screen)
+
+        for event in pygame.event.get():
+
+            if event.type == QUIT:
+
+                pygame.quit()
+                sys.exit()

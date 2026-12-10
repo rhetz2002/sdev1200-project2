@@ -50,10 +50,31 @@ class player(pygame.sprite.Sprite):
 
         self.rect.topleft = (self.offsetX + self.row * 100, self.offsetY + self.collum * 100)
         
-        self.hp = 20
+        self.max_hp = 20
+
+        self.hp = self.max_hp
 
         self.direction = 0
+
+        self.attack_damage = 3      # enough to kill any enemy in one hit
+
+        self.attack_held = False
     
+    def attack(self, sprites):
+
+        # tile the player is facing: 0 = down, 1 = up, 2 = left, 3 = right
+        step_row, step_col = ((1, 0), (-1, 0), (0, -1), (0, 1))[self.direction]
+
+        target = (self.collum + step_row, self.row + step_col)
+
+        for group in (sprites['mele_sprite'], sprites['mage_sprite']):
+
+            for enemy in group:
+
+                if (enemy.row, enemy.col) == target:
+
+                    enemy.take_damage(self.attack_damage)
+
     def player_con(self, move_tick, sprites):
 
         pressed = pygame.key.get_pressed()
@@ -61,6 +82,8 @@ class player(pygame.sprite.Sprite):
         if pressed[K_w]:
             
             self.image = self.img_up
+
+            self.direction = 1
 
             if self.collum >= 0.5:
 
@@ -94,6 +117,8 @@ class player(pygame.sprite.Sprite):
             
             self.image = self.img_down
 
+            self.direction = 0
+
             if self.collum <= 7.5:
 
                 if move_tick >= 150 and maze_map[self.chunkX][self.chunkY][self.collum +1][self.row]  != 1:
@@ -125,6 +150,8 @@ class player(pygame.sprite.Sprite):
         if pressed[K_a]:
             
             self.image = self.img_left
+
+            self.direction = 2
 
             if self.row >= 0.5:
 
@@ -159,6 +186,8 @@ class player(pygame.sprite.Sprite):
             
             self.image = self.img_right
 
+            self.direction = 3
+
             if self.row <= 12.5:
 
                 if move_tick >= 150 and maze_map[self.chunkX][self.chunkY][self.collum][self.row + 1]  != 1:
@@ -187,21 +216,25 @@ class player(pygame.sprite.Sprite):
 
                     move_tick += 1
 
-        if pressed[K_LSHIFT] and self.direction == 0:
+        # attack once per shift press
+        if pressed[K_LSHIFT] and not self.attack_held:
 
-            self.image = self.atk_down
+            self.attack(sprites)
 
-        if pressed[K_LSHIFT] and self.direction == 1:
+        self.attack_held = pressed[K_LSHIFT]
 
-            self.image = self.atk_up
+        # sprite follows the facing direction: attack while shift is held, idle otherwise
+        idle_images = (self.img_down, self.img_up, self.img_left, self.img_right)
 
-        if pressed[K_LSHIFT] and self.direction == 2:
+        attack_images = (self.atk_down, self.atk_up, self.atk_left, self.atk_right)
 
-            self.image = self.atk_left
+        if pressed[K_LSHIFT]:
 
-        if pressed[K_LSHIFT] and self.direction == 3:
+            self.image = attack_images[self.direction]
 
-            self.image = self.atk_right
+        else:
+
+            self.image = idle_images[self.direction]
 
         if maze_map[self.chunkX][self.chunkY][self.collum][self.row] == 9:
             win = True

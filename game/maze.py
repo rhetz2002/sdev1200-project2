@@ -123,48 +123,60 @@ class wall_block (pygame.sprite.Sprite):
 
                     walls.add((x,y))
     
-    def maze_check (self, screen, playerX, playerY, sprites):
+    def maze_check (self, playerX, playerY, sprites):
+
         
-        self.kill
-        win_tile = win_floor()
-        win_floor.kill
-        sprites['mele1'].kill
-        sprites['mage1'].kill
+        sprites['mele_sprite'].empty()
+        sprites['mage_sprite'].empty()
+        sprites['ball_sprite'].empty()
 
         wall_tile_store = []
+        finish_tile_store = []
 
-        room = maze_map[playerY][playerX]               
+        room = maze_map[playerY][playerX]
 
-        for x, row in enumerate(room):               
+        for x, row in enumerate(room):
 
-            for y, tile in enumerate(row):  
-                
-                if tile == 1: 
-                
-                    self.rect.topleft = (y * 100, x * 100)
-                    screen.blit(self.image, self.rect)
-                    wall_tile_store += (x, y)
-                
-                
-                elif tile == 9: 
+            for y, tile in enumerate(row):
 
-                    win_tile.rect.topleft = (y * 100, x * 100)
-                    screen.blit(win_tile.image, win_tile.rect)
+                if tile == 1:
+
+                    wall_tile_store.append((x, y))
+
+                elif tile == 9:
+
+                    finish_tile_store.append((x, y))
 
                 elif tile == 2:
 
-                    sprites['mele1'].rect = (y *100, x * 100)
-                    screen.blit(sprites['mele1'].image, sprites['mele1'].rect)
+                    
+                    enemy = type(sprites['mele1'])()
+                    enemy.spawn(x, y, sprites)
+                    sprites['mele_sprite'].add(enemy)
 
                 elif tile == 3:
-                    
-                    sprites['mage1'].spawn (x, y, sprites)
-                    sprites['mage_sprite'].add(sprites['mage1'])
-                    screen.blit(sprites['mage1'].image, sprites['mage1'].rect)
-                    
-        return wall_tile_store
 
-    def maze_draw
+                    enemy = type(sprites['mage1'])()
+                    enemy.spawn(x, y, sprites)
+                    sprites['mage_sprite'].add(enemy)
+
+        return wall_tile_store, finish_tile_store
+
+    def maze_draw(self, screen, wall, finish):
+        
+        win_tile = win_floor()
+
+        for x, y in wall:
+            self.rect.topleft = (y * 100, x * 100)
+            screen.blit(self.image, self.rect)
+        
+        for x, y in finish:
+
+            win_tile.rect.topleft = (y * 100, x * 100)
+            screen.blit(win_tile.image, win_tile.rect)
+
+
+
 
         
                 
